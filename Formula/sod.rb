@@ -1,17 +1,19 @@
 # Source-of-truth for the tap formula at botanica-consulting/homebrew-tap →
 # Formula/sod.rb (so `brew install botanica-consulting/tap/sod`). It builds sod from
-# source. On a tagged release, scripts/publish-formula.sh fills v0.1.1 / 3b17d996a138075daeffcaf74b1d9ee8d8977bd1
+# source. On a tagged release, scripts/publish-formula.sh fills v0.1.2 / bd230d5125f5c524814b84f2e03e207298dcfc27
 # below and pushes the rendered formula to the tap (see release.yml; gated on
 # HOMEBREW_TAP_TOKEN). Before the first tag, `brew install --HEAD …/tap/sod` builds main.
 class Sod < Formula
   desc "Secure-Enclave-backed SSH agent and keygen (Touch ID on every signature)"
   homepage "https://github.com/botanica-consulting/sod"
-  url "https://github.com/botanica-consulting/sod.git", tag: "v0.1.1", revision: "3b17d996a138075daeffcaf74b1d9ee8d8977bd1"
+  url "https://github.com/botanica-consulting/sod.git", tag: "v0.1.2", revision: "bd230d5125f5c524814b84f2e03e207298dcfc27"
   license "MIT"
   head "https://github.com/botanica-consulting/sod.git", branch: "main"
 
-  depends_on xcode: ["15.0", :build]
   depends_on macos: :ventura          # macOS 13+
+  # No `depends_on xcode`: a single-arch source build needs only the Command Line Tools.
+  # (A universal `swift build --arch …` would require full Xcode/xcbuild; brew compiles
+  # locally for THIS machine, so single-arch is correct. The distributed .pkg stays universal.)
 
   def install
     # Sources/sod/Version.swift (defines Build.version) is generated + gitignored, so a
@@ -19,9 +21,8 @@ class Sod < Formula
     # when there's no .git (as in a release tarball checkout).
     ENV["SOD_VERSION"] = version.to_s
     system "bash", "scripts/gen-version.sh"
-    system "swift", "build", "--configuration", "release",
-           "--arch", "arm64", "--arch", "x86_64", "--disable-sandbox"
-    bin.install ".build/apple/Products/Release/sd"
+    system "swift", "build", "--configuration", "release", "--disable-sandbox"
+    bin.install ".build/release/sd"
     man1.install "man/sd.1"
   end
 
