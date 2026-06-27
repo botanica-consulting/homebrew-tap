@@ -1,24 +1,23 @@
-# Homebrew formula for sod — Secure-Enclave-backed SSH (the binary is `sd`).
-# It BUILDS FROM SOURCE (the prebuilt, signed/notarized .pkg is the no-toolchain route).
-#
-# Tagged releases are published here automatically by the sod repo's release workflow
-# (it fills in the stable `url`/`revision` for the tag). Until v0.1.0 is tagged, install
-# the main branch — note this only works once the `sd` rename has landed on main:
-#
-#   brew install --HEAD botanica-consulting/tap/sod
-#
+# Source-of-truth for the tap formula at botanica-consulting/homebrew-tap →
+# Formula/sod.rb (so `brew install botanica-consulting/tap/sod`). It builds sod from
+# source. On a tagged release, scripts/publish-formula.sh fills v0.1.1 / 3b17d996a138075daeffcaf74b1d9ee8d8977bd1
+# below and pushes the rendered formula to the tap (see release.yml; gated on
+# HOMEBREW_TAP_TOKEN). Before the first tag, `brew install --HEAD …/tap/sod` builds main.
 class Sod < Formula
   desc "Secure-Enclave-backed SSH agent and keygen (Touch ID on every signature)"
   homepage "https://github.com/botanica-consulting/sod"
+  url "https://github.com/botanica-consulting/sod.git", tag: "v0.1.1", revision: "3b17d996a138075daeffcaf74b1d9ee8d8977bd1"
   license "MIT"
   head "https://github.com/botanica-consulting/sod.git", branch: "main"
 
   depends_on xcode: ["15.0", :build]
-  depends_on macos: :ventura          # macOS 13+ (Secure Enclave)
+  depends_on macos: :ventura          # macOS 13+
 
   def install
     # Sources/sod/Version.swift (defines Build.version) is generated + gitignored, so a
-    # checkout lacks it; generate it before building (uses git describe, or $SOD_VERSION).
+    # brew checkout lacks it. Generate it before building; gen-version.sh uses SOD_VERSION
+    # when there's no .git (as in a release tarball checkout).
+    ENV["SOD_VERSION"] = version.to_s
     system "bash", "scripts/gen-version.sh"
     system "swift", "build", "--configuration", "release",
            "--arch", "arm64", "--arch", "x86_64", "--disable-sandbox"
@@ -39,6 +38,7 @@ class Sod < Formula
   end
 
   test do
+    assert_match version.to_s, shell_output("#{bin}/sd --version")
     assert_match "usage", shell_output("#{bin}/sd ssh-keygen --help 2>&1")
   end
 end
