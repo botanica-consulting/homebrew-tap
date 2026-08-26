@@ -1,12 +1,12 @@
 # Source-of-truth for the tap formula at botanica-consulting/homebrew-tap →
 # Formula/sod.rb (so `brew install botanica-consulting/tap/sod`). It builds sod from
-# source. On a tagged release, scripts/publish-formula.sh fills v0.1.6 / e03385661e02a6e6275122792dc31e58d92839b8
+# source. On a tagged release, scripts/publish-formula.sh fills v0.2.0 / 5d2d1d07d2ee54bdacb02710c6a96846f6a2d90c
 # below and pushes the rendered formula to the tap (see release.yml; gated on
 # HOMEBREW_TAP_TOKEN). Before the first tag, `brew install --HEAD …/tap/sod` builds main.
 class Sod < Formula
   desc "Secure-Enclave-backed SSH agent and keygen (Touch ID on every signature)"
   homepage "https://github.com/botanica-consulting/sod"
-  url "https://github.com/botanica-consulting/sod.git", tag: "v0.1.6", revision: "e03385661e02a6e6275122792dc31e58d92839b8"
+  url "https://github.com/botanica-consulting/sod.git", tag: "v0.2.0", revision: "5d2d1d07d2ee54bdacb02710c6a96846f6a2d90c"
   license "MIT"
   head "https://github.com/botanica-consulting/sod.git", branch: "main"
 
@@ -25,6 +25,11 @@ class Sod < Formula
     system "swift", "build", "--configuration", "release", "--disable-sandbox", "--product", "sd"
     bin.install ".build/release/sd"
     man1.install "man/sd.1"
+    # Completions are emitted by the binary (swift-argument-parser), so they always
+    # match the CLI. base_name "sd" keeps the files named after the command, not "sod".
+    generate_completions_from_executable(bin/"sd", "--generate-completion-script",
+                                         base_name: "sd", shells: [:bash, :zsh, :fish],
+                                         shell_parameter_format: :arg)
   end
 
   def caveats
