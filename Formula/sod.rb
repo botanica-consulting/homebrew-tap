@@ -1,12 +1,12 @@
 # Source-of-truth for the tap formula at botanica-consulting/homebrew-tap →
 # Formula/sod.rb (so `brew install botanica-consulting/tap/sod`). It builds sod from
-# source. On a tagged release, scripts/publish-formula.sh fills v0.2.1 / 7d6827f8166be2ac281a4af876c111aa5dc9a87c
+# source. On a tagged release, scripts/publish-formula.sh fills v0.2.2 / c21306e53f61b8771ca9e0fb43259a19a5ac163c
 # below and pushes the rendered formula to the tap (see release.yml; gated on
 # HOMEBREW_TAP_TOKEN). Before the first tag, `brew install --HEAD …/tap/sod` builds main.
 class Sod < Formula
   desc "Secure-Enclave-backed SSH agent and keygen (Touch ID on every signature)"
   homepage "https://github.com/botanica-consulting/sod"
-  url "https://github.com/botanica-consulting/sod.git", tag: "v0.2.1", revision: "7d6827f8166be2ac281a4af876c111aa5dc9a87c"
+  url "https://github.com/botanica-consulting/sod.git", tag: "v0.2.2", revision: "c21306e53f61b8771ca9e0fb43259a19a5ac163c"
   license "MIT"
   head "https://github.com/botanica-consulting/sod.git", branch: "main"
 
